@@ -19,6 +19,8 @@
 
 如果不放心，可以看完源码后自己[构建](#从源码构建)。
 
+**iPad：** 有一个未经真机测试的实验版，安装方法和限制见 [ios/README.md](ios/README.md)。
+
 ## 功能
 
 - 只显示游戏画面，随窗口等比缩放，支持全屏
@@ -65,6 +67,7 @@ npm run build    # 在 dist/ 生成 .app 和 .dmg
 | `app/proxy.js` | 本机 WebSocket 到 TCP 的转发 |
 | `app/assets-seed.json` | 预下载的素材地址清单（只有网址） |
 | `build/build.mjs` | 打包脚本 |
+| `ios/` | iPad 实验版（Swift + WebKit） |
 
 ## 许可
 

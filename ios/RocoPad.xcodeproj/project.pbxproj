@@ -1,0 +1,126 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+		RCBA40000000000000000000 = {isa = PBXBuildFile; fileRef = RCA400000000000000000000; };
+		RCA400000000000000000000 = {isa = PBXFileReference; lastKnownFileType = text.json; name = "assets-seed.json"; path = "../app/assets-seed.json"; sourceTree = "<group>"; };
+		RCBA10000000000000000000 = {isa = PBXBuildFile; fileRef = RCA100000000000000000000; };
+		RCBA20000000000000000000 = {isa = PBXBuildFile; fileRef = RCA200000000000000000000; };
+		RCBA30000000000000000000 = {isa = PBXBuildFile; fileRef = RCA300000000000000000000; };
+		RCA100000000000000000000 = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = "ruffle.js"; path = "../node_modules/@ruffle-rs/ruffle/ruffle.js"; sourceTree = "<group>"; };
+		RCA200000000000000000000 = {isa = PBXFileReference; lastKnownFileType = file; name = "ruffle_web_bg.QDRSAAAZ.wasm"; path = "../node_modules/@ruffle-rs/ruffle/ruffle_web_bg.QDRSAAAZ.wasm"; sourceTree = "<group>"; };
+		RCA300000000000000000000 = {isa = PBXFileReference; lastKnownFileType = file; name = "ruffle_web-wasm_mvp_bg.UMWKJ7EM.wasm"; path = "../node_modules/@ruffle-rs/ruffle/ruffle_web-wasm_mvp_bg.UMWKJ7EM.wasm"; sourceTree = "<group>"; };
+		RCP000000000000000000000 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RocoPad.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		RCS000000000000000000000 = {isa = PBXFileSystemSynchronizedRootGroup; path = RocoPad; sourceTree = "<group>"; };
+		RCG000000000000000000000 = {isa = PBXGroup; children = (RCS000000000000000000000, RCG100000000000000000000, RCG200000000000000000000); sourceTree = "<group>"; };
+		RCG100000000000000000000 = {isa = PBXGroup; children = (RCA400000000000000000000, RCA100000000000000000000, RCA200000000000000000000, RCA300000000000000000000); name = Ruffle; sourceTree = "<group>"; };
+		RCG200000000000000000000 = {isa = PBXGroup; children = (RCP000000000000000000000); name = Products; sourceTree = "<group>"; };
+		RCF100000000000000000000 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		RCF200000000000000000000 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		RCF300000000000000000000 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (RCBA40000000000000000000, RCBA10000000000000000000, RCBA20000000000000000000, RCBA30000000000000000000); runOnlyForDeploymentPostprocessing = 0; };
+		RCT000000000000000000000 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = RCL100000000000000000000;
+			buildPhases = (RCF100000000000000000000, RCF200000000000000000000, RCF300000000000000000000);
+			buildRules = ();
+			dependencies = ();
+			fileSystemSynchronizedGroups = (RCS000000000000000000000);
+			name = RocoPad;
+			productName = RocoPad;
+			productReference = RCP000000000000000000000;
+			productType = "com.apple.product-type.application";
+		};
+		RCX000000000000000000000 = {
+			isa = PBXProject;
+			attributes = {BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 1600; };
+			buildConfigurationList = RCL000000000000000000000;
+			compatibilityVersion = "Xcode 16.0";
+			developmentRegion = "zh-Hans";
+			hasScannedForEncodings = 0;
+			knownRegions = ("zh-Hans", Base);
+			mainGroup = RCG000000000000000000000;
+			productRefGroup = RCG200000000000000000000;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (RCT000000000000000000000);
+		};
+		RCCPD0000000000000000000 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		RCCPR0000000000000000000 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		RCCTD0000000000000000000 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "洛克王国非官方";
+				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIFileSharingEnabled = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIRequiresFullScreen = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.yujiew012.roco-ipad-unofficial";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 2;
+			};
+			name = Debug;
+		};
+		RCCTR0000000000000000000 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "洛克王国非官方";
+				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIFileSharingEnabled = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIRequiresFullScreen = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.yujiew012.roco-ipad-unofficial";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 2;
+			};
+			name = Release;
+		};
+		RCL000000000000000000000 = {isa = XCConfigurationList; buildConfigurations = (RCCPD0000000000000000000, RCCPR0000000000000000000); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		RCL100000000000000000000 = {isa = XCConfigurationList; buildConfigurations = (RCCTD0000000000000000000, RCCTR0000000000000000000); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+	};
+	rootObject = RCX000000000000000000000;
+}
