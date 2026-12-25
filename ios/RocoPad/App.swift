@@ -23,7 +23,8 @@ private struct GameScreen: UIViewRepresentable {
 final class GameContainer: UIView {
     private let core: GameCore
     private let hud = UILabel()
-    private let reload = UIButton(type: .system)
+    private let menu = UIButton(type: .system)
+    private var note = ""
     private let logFile = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("diag.txt")
     private var stats: [String: (fps: Double, mb: Int, at: Date)] = [:]
     private var entered: Date?
@@ -50,9 +51,29 @@ final class GameContainer: UIView {
         hud.backgroundColor = UIColor.black.withAlphaComponent(0.6)
         hud.numberOfLines = 0
         addSubview(hud)
-        reload.setTitle("重新加载", for: .normal)
-        reload.addAction(UIAction { [weak self] _ in self?.entered = nil; self?.core.load() }, for: .touchUpInside)
-        addSubview(reload)
+        menu.setTitle("菜单", for: .normal)
+        menu.showsMenuAsPrimaryAction = true
+        menu.menu = UIMenu(children: [UIDeferredMenuElement.uncached { [weak self] done in
+            guard let self else { return done([]) }
+            let compat = self.core.compat
+            done([
+                UIAction(title: "重新加载") { _ in self.restart(); self.core.load() },
+                UIAction(title: compat ? "改用标准画质" : "改用兼容画质", subtitle: compat ? "效果完整，但有的设备会崩溃；会重新加载游戏" : "没有发光等效果，更稳定；会重新加载游戏") { _ in self.restart(); self.core.setCompat(!compat) },
+            ])
+        }])
+        addSubview(menu)
+        core.onLost = { [weak self] early in
+            guard let self else { return }
+            // 刚打开就被中断，说明设备不支持默认渲染方式；切到后台造成的中断不算
+            if early, !self.core.compat, UIApplication.shared.applicationState == .active {
+                self.restart()
+                self.note = "这台设备不支持标准画质，已改用兼容画质"
+                self.core.setCompat(true)
+            } else {
+                self.note = "画面被系统中断，请点右上角“菜单 → 重新加载”"
+            }
+            self.refresh()
+        }
 
         core.onLog = { [weak self] s in
             guard let self else { return }
@@ -81,18 +102,19 @@ final class GameContainer: UIView {
         web.bounds = CGRect(x: 0, y: 0, width: bounds.width / k, height: bounds.height / k)
         web.center = CGPoint(x: bounds.midX, y: bounds.midY)
         web.transform = CGAffineTransform(scaleX: k, y: k)
-        reload.frame = CGRect(x: bounds.width - 96, y: 2, width: 90, height: 26)
+        menu.frame = CGRect(x: bounds.width - 96, y: 2, width: 90, height: 26)
         refresh()
     }
+
+    private func restart() { entered = nil; note = "" }
 
     private func refresh() {
         let now = stats.filter { Date().timeIntervalSince($0.value.at) < 12 }
         let fps = now.filter { $0.key != "/" }.map(\.value.fps).max() ?? 0
         let mb = now.values.map(\.mb).reduce(0, +)
         let played = entered.map { " 进图 \(Int(Date().timeIntervalSince($0)) / 60) 分钟" } ?? ""
-        hud.text = " \(Int(fps)) 帧  Ruffle \(mb) MB\(played) " + (core.crashes > 0 ? "\n 游戏被系统关闭过 \(core.crashes) 次（多半是内存不足）。画面空白时点右上角“重新加载” " : "")
-        hud.sizeToFit()
-        hud.frame.origin = CGPoint(x: 4, y: 4)
+        hud.text = " \(Int(fps)) 帧  Ruffle \(mb) MB\(played) " + (core.crashes > 0 ? "\n 游戏被系统关闭过 \(core.crashes) 次（多半是内存不足）。画面空白时点右上角“菜单 → 重新加载” " : "") + (note.isEmpty ? "" : "\n \(note) ")
+        hud.frame = CGRect(origin: CGPoint(x: 4, y: 4), size: hud.sizeThatFits(CGSize(width: max(200, bounds.width - 110), height: 100)))
     }
 
     private func write(_ s: String) {

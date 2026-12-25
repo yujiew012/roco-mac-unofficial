@@ -12,6 +12,10 @@ final class GameCore: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMess
     let resources: URL
     var onLog: (String) -> Void = { _ in }
     var onStat: (_ page: String, _ fps: Double, _ mb: Int) -> Void = { _, _, _ in }
+    /// 画面被系统中断；early 表示刚加载不久就中断
+    var onLost: (_ early: Bool) -> Void = { _ in }
+    /// 兼容画质：用 Ruffle 较老的渲染方式，没有滤镜效果，但在默认方式会崩溃的设备上能运行
+    private(set) var compat = UserDefaults.standard.bool(forKey: "compat")
     private(set) var webView: WKWebView!
     private(set) var crashes = 0
     private var links: [String: Link] = [:]
@@ -38,19 +42,10 @@ final class GameCore: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMess
         super.init()
         try FileManager.default.createDirectory(at: self.store, withIntermediateDirectories: true)
         func text(_ n: String) throws -> String { try String(contentsOf: resources.appendingPathComponent(n), encoding: .utf8) }
-        let hosts = ["dir.17roco.qq.com"] + (0...20).map { "zone\($0).17roco.qq.com" }
-        let config: [String: Any] = [
-            "scale": scale, "socketPrefix": Self.socketPrefix,
-            "socketProxy": hosts.map { ["host": $0, "port": 443, "proxyUrl": "\(Self.socketPrefix)\($0):443"] as [String: Any] },
-        ]
-        let json = String(data: try JSONSerialization.data(withJSONObject: config), encoding: .utf8)!
-        let js = try text("inject.js").replacingOccurrences(of: "__ROCO_CONFIG__;", with: json + ";").replacingOccurrences(of: "\n  __RUFFLE_SOURCE__\n", with: "\n" + text("ruffle.js") + "\n")
-
         let c = WKWebViewConfiguration()
         c.websiteDataStore = dataStore
         c.userContentController.add(self, name: "roco")
         c.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "rocoFetch")
-        c.userContentController.addUserScript(WKUserScript(source: js, injectionTime: .atDocumentStart, forMainFrameOnly: false))
         c.mediaTypesRequiringUserActionForPlayback = []
         #if os(iOS)
         c.allowsInlineMediaPlayback = true
@@ -62,6 +57,31 @@ final class GameCore: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMess
         #if DEBUG
         if #available(iOS 16.4, macOS 13.3, *) { webView.isInspectable = true }
         #endif
+
+        let hosts = ["dir.17roco.qq.com"] + (0...20).map { "zone\($0).17roco.qq.com" }
+        config = [
+            "scale": scale, "socketPrefix": Self.socketPrefix,
+            "socketProxy": hosts.map { ["host": $0, "port": 443, "proxyUrl": "\(Self.socketPrefix)\($0):443"] as [String: Any] },
+        ]
+        script = try text("inject.js").replacingOccurrences(of: "\n  __RUFFLE_SOURCE__\n", with: "\n" + text("ruffle.js") + "\n")
+        install()
+    }
+
+    private var config: [String: Any] = [:]
+    private var script = ""
+    private func install() {
+        config["compat"] = compat
+        let json = String(data: try! JSONSerialization.data(withJSONObject: config), encoding: .utf8)!
+        let u = webView.configuration.userContentController
+        u.removeAllUserScripts()
+        u.addUserScript(WKUserScript(source: script.replacingOccurrences(of: "__ROCO_CONFIG__;", with: json + ";"), injectionTime: .atDocumentStart, forMainFrameOnly: false))
+    }
+    func setCompat(_ on: Bool) {
+        compat = on
+        UserDefaults.standard.set(on, forKey: "compat")
+        log("画质改为\(on ? "兼容" : "标准")，重新加载")
+        install()
+        load()
     }
 
     func load() { prefetch(); webView.load(URLRequest(url: Self.start)) }
@@ -159,6 +179,10 @@ final class GameCore: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMess
         switch op {
         case "log": log("页面 " + (b["text"] as? String ?? ""))
         case "stat": onStat(b["page"] as? String ?? "", b["fps"] as? Double ?? 0, b["mb"] as? Int ?? 0)
+        case "lost":
+            let sec = b["after"] as? Double ?? 0
+            log("⚠️ 画面被系统中断，加载后 \(Int(sec)) 秒")
+            onLost(sec < 60)
         case "open": open(id, b["target"] as? String ?? "", m.frameInfo)
         case "send": if let s = b["data"] as? String, let d = Data(base64Encoded: s) { links[id]?.send(d) }
         case "close": links[id]?.cancel()

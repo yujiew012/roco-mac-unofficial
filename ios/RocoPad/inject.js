@@ -64,6 +64,18 @@
     construct: (T, [url, ...rest]) => String(url).startsWith(cfg.socketPrefix) ? new NativeSocket(String(url).slice(cfg.socketPrefix.length)) : new T(url, ...rest),
   });
 
+  // 系统可能会中断网页的图形渲染，Ruffle 随后会崩溃；通知原生代码处理
+  const rawContext = HTMLCanvasElement.prototype.getContext, watched = new WeakSet();
+  HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
+    const g = rawContext.call(this, type, ...rest);
+    if (g && /^webgl/.test(type) && !watched.has(this)) {
+      watched.add(this);
+      const t0 = performance.now();
+      this.addEventListener('webglcontextlost', () => { if (this.isConnected || roco.memory) post({ op: 'lost', after: (performance.now() - t0) / 1000 }); });
+    }
+    return g;
+  };
+
   // 统计 Ruffle 占用的内存和帧率
   const inst = WebAssembly.instantiate, stream = WebAssembly.instantiateStreaming;
   const keep = (r) => { const m = (r.instance || r).exports; for (const k in m) if (m[k] instanceof WebAssembly.Memory) roco.memory = m[k]; return r; };
@@ -90,6 +102,7 @@
   window.RufflePlayer = window.RufflePlayer || {};
   window.RufflePlayer.config = {
     publicPath: 'https://roco.invalid/', autoplay: 'on', unmuteOverlay: 'hidden', splashScreen: false, letterbox: 'on', logLevel: 'warn', quality: 'medium',
+    ...(cfg.compat && { preferredRenderer: 'webgl' }),
     allowScriptAccess: true, socketProxy: cfg.socketProxy,
     credentialAllowList: ['https://17roco.qq.com', 'https://web2.17roco.qq.com', 'https://res.17roco.qq.com'],
     // Ruffle 自带字体不含中文，游戏里的宋体、黑体都用思源黑体代替

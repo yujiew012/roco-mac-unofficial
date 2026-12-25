@@ -45,11 +45,14 @@ jobs:
           xcrun simctl install "$udid" out/Release-iphonesimulator/RocoPad.app
           xcrun simctl launch "$udid" $id
           mkdir smoke
-          sleep 90
+          sleep 100
           xcrun simctl io "$udid" screenshot smoke/screen.png
           cp "$(xcrun simctl get_app_container "$udid" $id data)/Documents/diag.txt" smoke/
           cat smoke/diag.txt
           xcrun simctl spawn "$udid" launchctl list | grep "$id"
+          # 最近 6 条记录里要有帧率，并且最后一次加载之后 Ruffle 没有崩溃
+          tail -6 smoke/diag.txt | grep -q '状态 /default.html'
+          awk '/打开 https:\/\/17roco.qq.com\/default.html/ {bad=0} /panicked at/ {bad=1} END {exit bad}' smoke/diag.txt
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: smoke, path: smoke, retention-days: 1 }
