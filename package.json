@@ -1,6 +1,6 @@
 {
   "name": "roco-mac-unofficial",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "description": "在 Apple 芯片 Mac 上运行洛克王国页游的非官方客户端（Electron + Ruffle）",
   "main": "app/main.js",
   "scripts": {

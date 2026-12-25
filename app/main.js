@@ -29,7 +29,7 @@ protocol.registerSchemesAsPrivileged([
 const userFile = (n) => path.join(app.getPath('userData'), n);
 const readJson = (f, fallback) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return fallback; } };
 
-// 日志每次启动重写；去掉网址参数和凭据类字段，不记录 QQ 登录页和通信内容
+// 日志每次启动重写，只另存上一次的；去掉网址参数和凭据类字段，不记录 QQ 登录页和通信内容
 const clean = (s) => String(s)
   .replace(/((?:https?:)?\/\/[^\s?#"']+)[?#][^\s"']*/g, '$1?…')
   .replace(/\b(\w*(?:skey|uin|token|key|ticket|openid|sig|code))(["']?\s*[=:]\s*["']?)[^\s&"',;]+/gi, '$1$2***');
@@ -50,6 +50,7 @@ app.on('window-all-closed', () => app.quit());
 async function start() {
   fs.mkdirSync(app.getPath('logs'), { recursive: true });
   logFile = path.join(app.getPath('logs'), 'main.log');
+  if (fs.existsSync(logFile)) fs.renameSync(logFile, logFile.replace('main.log', 'main.old.log')); // 保留上一次的，重开后仍能排查
   fs.writeFileSync(logFile, '');
 
   const settings = { muted: false, onTop: false, scale: 1, bounds: null, ...readJson(userFile('settings.json'), {}) };
@@ -138,6 +139,8 @@ async function start() {
   wc.on('console-message', (e) => {
     if (e.sourceId && !isGame(e.sourceId)) return;
     if (e.level === 'error' || /ERROR/.test(e.message)) log('console', e.message.slice(0, 400));
+    if (e.message.startsWith('素材下载中断')) hint('网络不稳定，正在重新下载素材…', 5000);
+    if (e.message.startsWith('素材下载失败')) hint('有素材没下载成功。如果画面不动，请按 ⌘R 重新加载', 10000);
     const m = !e.sourceId && /Missing WebSocket proxy for host (\S+), port (\d+)/.exec(e.message);
     if (!m || !proxy.add(m[1], m[2])) return;
     hosts.push([m[1], Number(m[2])]);
@@ -273,7 +276,7 @@ function setupSession(proxy, settings) {
     timer = setTimeout(() => fs.writeFile(userFile('assets.json'), JSON.stringify([...assets.values()]), () => {}), 2000);
   });
   prefetch = (frame) => {
-    frame.executeJavaScript(`(async(list)=>{const t=performance.now();let i=0,ok=0;const one=async()=>{while(i<list.length){try{const r=await fetch(list[i++],{credentials:'include',priority:'low'});if(r.ok){await r.arrayBuffer();ok++}}catch(e){}}};await Promise.all(Array.from({length:5},one));return ok+'/'+list.length+' 个，用时 '+((performance.now()-t)/1000).toFixed(1)+'s'})(${JSON.stringify([...assets.values()])})`)
+    frame.executeJavaScript(`(async(list)=>{const t=performance.now();let i=0,ok=0,done=0;const tip=setInterval(()=>{if(performance.now()-t<4000||!document.body)return;let e=document.getElementById('__roco_pre');if(!e){e=document.createElement('div');e.id='__roco_pre';document.body.appendChild(e);e.style.cssText='visibility:visible!important;position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:2147483647;padding:4px 12px;border-radius:12px;background:rgba(0,0,0,.7);color:#fff;font:12px -apple-system,sans-serif;pointer-events:none'}e.textContent='正在下载游戏素材 '+done+'/'+list.length+'，下完再进游戏会更顺畅'},1000);const one=async()=>{while(i<list.length){try{const r=await fetch(list[i++],{credentials:'include',priority:'low'});if(r.ok){await r.arrayBuffer();ok++}}catch(e){}done++}};await Promise.all(Array.from({length:5},one));clearInterval(tip);document.getElementById('__roco_pre')?.remove();return ok+'/'+list.length+' 个，用时 '+((performance.now()-t)/1000).toFixed(1)+'s'})(${JSON.stringify([...assets.values()])})`)
       .then((v) => log('prefetch', v)).catch((e) => log('prefetch', e.message));
   };
 }
